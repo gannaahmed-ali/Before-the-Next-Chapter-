@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Before the Next Chapter 🎁</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Amiri:wght@400;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --wine-1: #A2304F;
+            --wine-2: #8D1538;
+            --wine-3: #790222;
+            --wine-4: #5E011C;
+            --wine-5: #3F0112;
+            --gold: #d4af37;
+            --soft-cream: #fffaf0;
+        }
+        body {
+            font-family: 'Poppins', 'Amiri', serif;
+            background: linear-gradient(135deg, var(--wine-5) 0%, var(--wine-4) 100%);
+            color: var(--soft-cream);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .cursive { font-family: 'Dancing Script', cursive; }
+        .glass {
+            background: rgba(162, 48, 79, 0.1);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 24px;
+        }
+        .letter-paper {
+            background: var(--soft-cream);
+            color: var(--wine-5);
+            border-left: 15px solid var(--wine-3);
+            box-shadow: 10px 10px 30px rgba(0,0,0,0.5);
+        }
+        
+        .page {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .page.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .polaroid {
+            background: white;
+            padding: 10px 10px 30px 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            transition: all 0.3s ease;
+            display: inline-block;
+            width: 100%;
+            border: 1px solid #ddd;
+            position: relative;
+            cursor: pointer;
+        }
+        .polaroid img { 
+            width: 100%; 
+            height: auto; 
+            display: block;
+            border-radius: 2px;
+        }
+        .polaroid:hover { transform: scale(1.05) rotate(0deg) !important; z-index: 20; }
+        .heart-stamp {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 24px;
+            opacity: 0;
+            transition: all 0.3s ease;
+            filter: drop-shadow(0 0 5px rgba(0,0,0,0.3));
+        }
+        .polaroid.stamped .heart-stamp {
+            opacity: 1;
+            transform: scale(1.2) rotate(15deg);
+        }
+
+        .step-dot {
+            width: 12px; height: 12px; border-radius: 50%;
+            background: rgba(162, 48, 79, 0.5); transition: all 0.3s ease;
+        }
+        .step-dot.active { background: var(--gold); transform: scale(1.4); box-shadow: 0 0 10px var(--gold); }
+
+        .loader {
+            border: 3px solid rgba(255,255,255,0.1);
+            border-top: 3px solid var(--gold);
+            border-radius: 50%;
+            width: 20px; height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .gallery-grid {
+            column-count: 1;
+            column-gap: 20px;
+        }
+        @media (min-width: 640px) { .gallery-grid { column-count: 2; } }
+        @media (min-width: 1024px) { .gallery-grid { column-count: 3; } }
+
+        .rank-select {
+            background: var(--soft-cream);
+            color: var(--wine-4);
+            border: 1px solid var(--gold);
+        }
+        
+        .btn-gold {
+            background: linear-gradient(to right, var(--gold), #b8860b);
+            color: var(--wine-5);
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+        }
+        .btn-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.5);
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--wine-5); }
+        ::-webkit-scrollbar-thumb { background: var(--wine-2); border-radius: 10px; }
+    </style>
+</head>
+<body class="p-4 md:p-8 flex flex-col items-center">
+
+    <!-- Progress Tracker -->
+    <div id="nav-tracker" class="fixed top-6 flex items-center space-x-4 hidden z-50 glass px-6 py-2">
+        <div class="step-dot" id="dot-1"></div>
+        <div class="step-dot" id="dot-2"></div>
+        <div class="step-dot" id="dot-3"></div>
+        <div class="step-dot" id="dot-4"></div>
+    </div>
+
+    <!-- PAGE 1: LOGIN -->
+    <div id="page-login" class="page active max-w-md w-full mt-20">
+        <div class="glass p-10 shadow-2xl text-center border-t-4 border-[#d4af37]">
+            <h1 class="text-3xl font-bold mb-6 text-[#d4af37] cursive">A Special Surprise ✨</h1>
+            <div class="space-y-4">
+                <input type="text" id="username" placeholder="Username" class="w-full p-3 rounded-xl bg-white/10 border border-white/20 focus:border-[#d4af37] outline-none text-center placeholder-white/40">
+                <input type="password" id="password" placeholder="Password" class="w-full p-3 rounded-xl bg-white/10 border border-white/20 focus:border-[#d4af37] outline-none text-center placeholder-white/40">
+                <p class="text-xs text-white/50 italic">Hint: Last year class & ICT day (ALL CAPS) 🏫</p>
+                <button onclick="handleLogin()" class="w-full btn-gold py-3 rounded-xl font-bold transition">Unlock 🔓</button>
+            </div>
+            <p id="auth-error" class="text-red-400 mt-4 text-sm hidden">Invalid credentials, try again! 🤫</p>
+        </div>
+    </div>
+
+    <!-- PAGE 2: THE MESSAGE -->
+    <div id="page-letter" class="page max-w-4xl w-full mt-20 text-center">
+        <header class="mb-10">
+            <h1 class="cursive text-5xl md:text-6xl text-[#d4af37] mb-6">To My Favorite Engineer</h1>
+            <div class="letter-paper p-8 md:p-14 leading-relaxed text-lg text-left relative overflow-hidden rounded-r-3xl">
+                <div class="mb-8 border-b border-[#790222]/10 pb-6 italic text-[#8D1538] text-center font-semibold text-xl">
+                    "I wanted to give you something different... This page is just a small token of my love for you and our memories."
+                </div>
+
+                <div class="space-y-6 text-[#1a0505]">
+                    <p class="font-bold text-xl text-[#790222]">
+                        You can’t imagine how hard it is to know that the last teacher I truly loved and trusted at school is leaving.
+                    </p>
+                    <p>
+                        Even when we don’t talk, just your presence makes me feel calm, relaxed, and safe. This year, the days we talked were honestly the only days I felt happy at school.
+                    </p>
+                    <p>
+                        The hardest part of you leaving is not only that I won’t see you at school anymore but that I won’t be able to share random talks or small moments with you the same way. Even chatting will never feel the same as seeing you in person.
+                    </p>
+                    <p>
+                        I know life will get busy and you won’t always be available but I just wanted you to know how much your presence truly meant to me. This year felt lighter because of you even if we didn’t talk much. Just knowing you were there made a difference.
+                    </p>
+                    
+                    <div class="bg-[#A2304F]/5 p-8 rounded-xl border-r-4 border-[#8D1538] my-8" dir="rtl">
+                        <p class="mb-4 text-[#3F0112] font-semibold text-xl">المهم بقى بعيدًا عن النكد والدراما اللي عملتها دي..</p>
+                        <p class="mb-4 text-[#3F0112]">ألف مبروك يا أجمل لولو في الدنيا بجد، شكلك في كتب الكتاب كان سكر قوي وأكيد هتكوني أحلى وأحلى في الفرح كمان. ربنا يتمملك على خير ويجعل أيامك كلها هنا وسعادة وراحة بال.</p>
+                        <p class="mb-4 text-[#3F0112]">وهفضل فاكرة وجودك كل يوم، وأفتكرك وأنا بشوف البنات داخلين المدرسة من غيرك، أو لما أعمل حاجة حلوة جديدة وأبقى عايزة أحكيلك عليها.</p>
+                        <p class="text-[#3F0112]">ومهما اتكلمنا شات وأنا أصلًا فاشلة جدًا في الكلام في الشات، مش هيكون زي إني أشوفك وهتفضلي وحشاني على طول.</p>
+                    </div>
+
+                    <p class="cursive text-2xl text-center text-[#8D1538] pt-4" dir="rtl">
+                        وحبيت أعملك حاجة صغيرة كده بكل حب واهتمام عشان أقولك بيها قد إيه هتوحشيني 💕💕💕💕
+                    </p>
+                </div>
+
+                <div class="mt-10 flex justify-end">
+                    <div class="text-right">
+                        <p class="cursive text-3xl text-[#5E011C]">- Your Girl, Ganna</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <button onclick="navigateTo('page-gallery', 2)" class="btn-gold px-10 py-4 rounded-full font-bold shadow-2xl transition mb-20">
+            See Our Photos →
+        </button>
+    </div>
+
+    <!-- PAGE 3: THE GALLERY -->
+    <div id="page-gallery" class="page max-w-6xl w-full mt-12 mb-20">
+        <h2 class="text-4xl font-bold text-center mb-4 cursive text-[#d4af37]">Our Gallery 📸</h2>
+        <p class="text-center text-white/60 mb-8 italic">Tap the photos to leave a heart! ❤️</p>
+        <div class="gallery-grid px-4">
+            <div class="gallery-item" onclick="this.querySelector('.polaroid').classList.toggle('stamped')"><div class="polaroid transform rotate-2"><span class="heart-stamp">💖</span><img src="https://i.ibb.co/tSzvXMn/image.png"></div></div>
+            <div class="gallery-item" onclick="this.querySelector('.polaroid').classList.toggle('stamped')"><div class="polaroid transform -rotate-2"><span class="heart-stamp">💖</span><img src="https://i.ibb.co/qYpMcF7g/Whats-App-Image-2026-01-25-at-12-37-26-PM.jpg"></div></div>
+            <div class="gallery-item" onclick="this.querySelector('.polaroid').classList.toggle('stamped')"><div class="polaroid transform rotate-1"><span class="heart-stamp">💖</span><img src="https://i.ibb.co/rK8MsT7N/Whats-App-Image-2026-01-25-at-1-07-04-PM.jpg"></div></div>
+            <div class="gallery-item" onclick="this.querySelector('.polaroid').classList.toggle('stamped')"><div class="polaroid transform rotate-3"><span class="heart-stamp">💖</span><img src="https://i.ibb.co/hJj7VWHk/Whats-App-Image-2026-01-25-at-1-07-05-PM.jpg"></div></div>
+            <div class="gallery-item" onclick="this.querySelector('.polaroid').classList.toggle('stamped')"><div class="polaroid transform -rotate-1"><span class="heart-stamp">💖</span><img src="https://i.ibb.co/tT1MKhvW/Whats-App-Image-2026-01-25-at-1-07-50-PM.jpg"></div></div>
+            <div class="gallery-item" onclick="this.querySelector('.polaroid').classList.toggle('stamped')"><div class="polaroid transform rotate-2"><span class="heart-stamp">💖</span><img src="https://i.ibb.co/993V6VWG/Whats-App-Image-2026-01-25-at-1-07-50-PM-1.jpg"></div></div>
+            <div class="gallery-item" onclick="this.querySelector('.polaroid').classList.toggle('stamped')"><div class="polaroid transform -rotate-2"><span class="heart-stamp">💖</span><img src="https://i.ibb.co/S4xCYBKd/Whats-App-Image-2026-01-25-at-1-07-50-PM-2.jpg"></div></div>
+            <div class="gallery-item" onclick="this.querySelector('.polaroid').classList.toggle('stamped')"><div class="polaroid transform rotate-1"><span class="heart-stamp">💖</span><img src="https://i.ibb.co/Jwy0X4Sf/Whats-App-Image-2026-01-25-at-12-37-27-PM.jpg"></div></div>
+            <div class="gallery-item" onclick="this.querySelector('.polaroid').classList.toggle('stamped')"><div class="polaroid transform -rotate-3"><span class="heart-stamp">💖</span><img src="https://i.ibb.co/KjQHWxKm/image.png"></div></div>
+            <div class="gallery-item" onclick="this.querySelector('.polaroid').classList.toggle('stamped')"><div class="polaroid transform rotate-2"><span class="heart-stamp">💖</span><img src="https://i.ibb.co/C5LVzr8x/Whats-App-Image-2026-01-25-at-12-37-26-PM-1.jpg"></div></div>
+        </div>
+        <div class="text-center mt-12">
+            <button onclick="navigateTo('page-challenge', 3)" class="btn-gold px-12 py-4 rounded-full font-bold shadow-xl transition">
+                Memory Challenge →
+            </button>
+        </div>
+    </div>
+
+    <!-- PAGE 4: THE CHALLENGE -->
+    <div id="page-challenge" class="page max-w-4xl w-full mt-12 mb-20 px-4">
+        <div class="text-center mb-10">
+            <h2 class="text-4xl font-bold cursive text-[#d4af37]">Rank Our Memories!</h2>
+            <p class="text-white/70 mt-2 italic">Select the correct order to unlock the final prize!</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10" id="ranking-container"></div>
+        <div class="text-center flex flex-col items-center space-y-4">
+            <button onclick="checkWin()" id="verify-btn" class="btn-gold px-12 py-4 rounded-full font-bold text-xl shadow-2xl transition transform hover:scale-105">
+                Verify Order 🏁
+            </button>
+            <button onclick="skipToResults()" class="text-white/40 hover:text-white/80 transition text-sm italic underline decoration-gold/30 underline-offset-4">
+                Skip to Final Page (I'm too excited!) 💨
+            </button>
+            <p id="game-error" class="text-red-400 mt-4 hidden font-bold italic">Check your order again, bestie! ❤️</p>
+        </div>
+    </div>
+
+    <!-- PAGE 5: THE WIN -->
+    <div id="page-win" class="page max-w-4xl w-full mt-12 text-center py-10 mb-20">
+        <div class="glass p-8 md:p-12 border-2 border-gold/40 shadow-2xl bg-black/20">
+            <h1 class="text-5xl mb-6 cursive text-[#d4af37]">🏆 Final Surprise 🏆</h1>
+            
+            <div class="bg-white/10 p-6 rounded-2xl mb-8 border-l-4 border-gold">
+                <p class="text-xl italic text-white/90 leading-relaxed">
+                    "TBH all our memories together are precious to me and hold a special place in my heart. Hope you enjoyed this little surprise!"
+                </p>
+            </div>
+            
+            <p class="text-lg mb-10 text-white/70 italic">Every moment we've shared means the world to me.</p>
+            
+            <!-- ENJOYMENT SCALE -->
+            <div class="bg-black/40 p-8 rounded-2xl shadow-inner mb-10 text-center border border-[#A2304F]/20">
+                <h3 class="font-bold text-[#d4af37] mb-6 cursive text-2xl">How much did you enjoy this? ❤️</h3>
+                <div class="px-4">
+                    <input type="range" min="0" max="100" value="50" class="rating-input w-full appearance-none cursor-pointer bg-white/10 h-2 rounded-lg" id="enjoyment-range" oninput="updateEnjoymentText(this.value)">
+                    <div class="flex justify-between mt-4 text-[10px] font-bold text-white/40 uppercase tracking-widest">
+                        <span>A Little</span>
+                        <span>Infinity!</span>
+                    </div>
+                    <p id="enjoyment-status" class="mt-6 text-[#d4af37] font-bold text-xl cursive italic">"I liked it!"</p>
+                </div>
+            </div>
+
+            <!-- QUESTIONS SECTION -->
+            <div class="bg-white/5 p-8 rounded-2xl mb-10 text-left border-l-8 border-[#d4af37]">
+                <h2 class="text-2xl font-bold cursive text-[#d4af37] mb-4">A Few Questions for You... ✨</h2>
+                <p class="text-white/80 italic mb-6 leading-relaxed">
+                    Hey! I thought it would make me very happy if you answer a few questions about Me... You can answer any of these, all, or just some whatever you like. I’ll be so happy to read them! You can just send your answers in the box below anytime and I’ll read them right away!
+                </p>
+                <ul class="space-y-4 text-white/90">
+                    <li class="flex items-start gap-3"><span class="text-gold">❤</span> <span>What are your favorite memories with me?</span></li>
+                    <li class="flex items-start gap-3"><span class="text-gold">❤</span> <span>What’s the thing you like most about me?</span></li>
+                    <li class="flex items-start gap-3"><span class="text-gold">❤</span> <span>Is there anything I could do differently to be better or “less annoying”?</span></li>
+                    <li class="flex items-start gap-3"><span class="text-gold">❤</span> <span>What’s the word or phrase that always makes you think of me?</span></li>
+                </ul>
+            </div>
+
+            <!-- YOUR TURN -->
+            <div class="bg-black/30 p-8 rounded-3xl border border-white/10 text-left mb-10">
+                <h2 class="text-3xl font-bold cursive text-[#d4af37] mb-2 text-center">Your Turn 💌</h2>
+                <form action="https://formspree.io/f/mgoagadl" method="POST" id="message-form" class="space-y-4">
+                    <input type="hidden" name="enjoyment_level" id="hidden-rating" value="50">
+                    <textarea name="message" id="user-message" placeholder="Type your heart out here..." 
+                              class="w-full p-5 rounded-2xl bg-white/5 border border-white/10 focus:border-[#d4af37] outline-none transition h-40 text-white placeholder-white/20" required></textarea>
+                    <button type="submit" class="w-full btn-gold py-4 rounded-2xl font-bold transition-all shadow-xl">
+                        Send My Answers ✉️
+                    </button>
+                    <p id="form-status" class="text-center text-green-400 text-sm font-semibold hidden mt-4">Thank you! Message sent. ✨</p>
+                </form>
+            </div>
+            
+            <div class="mt-12 space-y-4">
+                <p class="cursive text-4xl text-[#d4af37]">I love you 🤍</p>
+                <div class="pt-6 border-t border-white/10 inline-block px-10">
+                    <p class="text-white/40 italic text-xl">I will miss you deeply</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const USERNAME = "2F"; 
+        const PASSWORD = "MONDAY"; 
+
+        const MEMORIES = [
+            "The library presentation day, our walk after, and getting my bottle together",
+            "لما السنة اللي فاتت كنت مضايقة وفاقدة الشغف وبعتيلي، وتاني يوم حاولتي تفرحيني",
+            "Your voice note that encouraged me with المعادلة",
+            "When you chose me as Star of the Week first",
+            "Your voice message that made my Cairo day happier",
+            "Sitting together during breaks this year",
+            "Your sweet note in my QR form",
+            "Our time في الإشراف together last year",
+            "Your note written in my notebook",
+            "Playing Hangman in class"
+        ];
+
+        const WINNING_SOLUTION = {"1":"1","2":"2","3":"3","4":"4","5":"5","6":"6","7":"7","8":"8","9":"9","10":"10"};
+        let SHUFFLED_MEMORIES = [...MEMORIES].map((text, i) => ({ text, id: i + 1 })).sort(() => Math.random() - 0.5);
+
+        function navigateTo(pageId, stepNumber) {
+            const current = document.querySelector('.page.active');
+            current.style.opacity = "0";
+            setTimeout(() => {
+                current.classList.remove('active');
+                const next = document.getElementById(pageId);
+                next.classList.add('active');
+                setTimeout(() => { 
+                    next.style.opacity = "1"; 
+                    window.scrollTo({ top: 0, behavior: 'smooth' }); 
+                }, 50);
+                updateDots(stepNumber);
+            }, 600);
+        }
+
+        function updateDots(step) {
+            document.querySelectorAll('.step-dot').forEach((dot, idx) => {
+                if (idx + 1 <= step) dot.classList.add('active');
+                else dot.classList.remove('active');
+            });
+        }
+
+        function handleLogin() {
+            if (document.getElementById('username').value.toUpperCase() === USERNAME && 
+                document.getElementById('password').value.toUpperCase() === PASSWORD) {
+                document.getElementById('nav-tracker').classList.remove('hidden');
+                navigateTo('page-letter', 1);
+                initGame();
+            } else {
+                document.getElementById('auth-error').classList.remove('hidden');
+                setTimeout(() => document.getElementById('auth-error').classList.add('hidden'), 2000);
+            }
+        }
+
+        // --- RANKING GAME LOGIC ---
+        function initGame() {
+            const container = document.getElementById('ranking-container');
+            container.innerHTML = "";
+            SHUFFLED_MEMORIES.forEach((item) => {
+                const box = document.createElement('div');
+                box.id = `memory-box-${item.id}`;
+                box.className = "glass p-4 flex items-center justify-between border border-white/5 transition-all duration-500";
+                box.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <span class="text-[#d4af37] font-bold" id="idx-${item.id}">#?</span>
+                        <p class="text-xs md:text-sm text-left text-white/90">${item.text}</p>
+                    </div>
+                    <select class="rank-select text-xs rounded-lg p-1 outline-none" data-memory-id="${item.id}" onchange="updateDropdowns()">
+                        <option value="">Rank</option>
+                    </select>
+                `;
+                container.appendChild(box);
+            });
+            updateDropdowns();
+        }
+
+        function updateDropdowns() {
+            const selects = document.querySelectorAll('.rank-select');
+            const selectedValues = Array.from(selects).map(s => s.value).filter(v => v !== "");
+            selects.forEach(sel => {
+                const currentValue = sel.value;
+                const memoryId = sel.getAttribute('data-memory-id');
+                const rowBox = document.getElementById(`memory-box-${memoryId}`);
+                const indexSpan = document.getElementById(`idx-${memoryId}`);
+                sel.innerHTML = '<option value="">Rank</option>';
+                for (let i = 1; i <= 10; i++) {
+                    const val = i.toString();
+                    if (!selectedValues.includes(val) || val === currentValue) {
+                        const opt = document.createElement('option');
+                        opt.value = val; opt.innerText = val;
+                        if (val === currentValue) opt.selected = true;
+                        sel.appendChild(opt);
+                    }
+                }
+                if (currentValue === "") {
+                    rowBox.style.borderColor = "rgba(255,255,255,0.05)";
+                    indexSpan.innerText = "#?"; 
+                } else if (currentValue === WINNING_SOLUTION[memoryId]) {
+                    rowBox.style.borderColor = "#22c55e";
+                    indexSpan.innerText = `#${currentValue}`; indexSpan.style.color = "#22c55e";
+                } else {
+                    rowBox.style.borderColor = "#ef4444";
+                    indexSpan.innerText = `#${currentValue}`; indexSpan.style.color = "#ef4444";
+                }
+            });
+        }
+
+        function checkWin() {
+            const selects = document.querySelectorAll('.rank-select');
+            let correctCount = 0;
+            selects.forEach(sel => { if (sel.value === WINNING_SOLUTION[sel.getAttribute('data-memory-id')]) correctCount++; });
+            if (correctCount === 10) {
+                confetti({ particleCount: 200, spread: 100, origin: { y: 0.6 }, colors: ['#A2304F', '#d4af37'] });
+                navigateTo('page-win', 4);
+            } else { 
+                document.getElementById('game-error').classList.remove('hidden');
+                setTimeout(() => document.getElementById('game-error').classList.add('hidden'), 3000);
+            }
+        }
+
+        function skipToResults() {
+            confetti({ particleCount: 50, spread: 40, origin: { y: 0.7 } });
+            navigateTo('page-win', 4);
+        }
+
+        function updateEnjoymentText(val) {
+            const status = document.getElementById('enjoyment-status');
+            document.getElementById('hidden-rating').value = val;
+            if (val < 25) status.innerText = "\"It was cute! 🙂\"";
+            else if (val < 50) status.innerText = "\"I liked it! 😊\"";
+            else if (val < 75) status.innerText = "\"Made my day! 🥰\"";
+            else status.innerText = "\"I LOVE IT! 😭💘\"";
+        }
+
+        const messageForm = document.getElementById('message-form');
+        if (messageForm) {
+            messageForm.onsubmit = async (e) => {
+                e.preventDefault();
+                const status = document.getElementById('form-status');
+                const btn = messageForm.querySelector('button');
+                btn.disabled = true;
+                btn.innerHTML = '<span class="loader mx-auto"></span>';
+                try {
+                    const response = await fetch(messageForm.action, {
+                        method: 'POST',
+                        body: new FormData(messageForm),
+                        headers: { 'Accept': 'application/json' }
+                    });
+                    if (response.ok) {
+                        status.classList.remove('hidden');
+                        messageForm.reset();
+                        btn.innerHTML = 'Sent! ✅';
+                    }
+                } catch(err) {
+                    btn.disabled = false;
+                    btn.innerText = 'Try Again ❌';
+                }
+            };
+        }
+    </script>
+</body>
+</html>
